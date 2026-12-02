@@ -5,6 +5,7 @@ import { createSession } from "../services/sessionService";
 import type { Difficulty, InterviewType } from "../types/session";
 import { checkAIReadiness } from "../services/aiService";
 import { wakeAIService } from "../services/aiWakeService";
+import Navbar from "../components/Navbar";
 
 const InterviewPage: React.FC = () => {
   const [role, setRole] = useState<string>("");
@@ -114,6 +115,10 @@ const InterviewPage: React.FC = () => {
     <div className="min-h-screen flex bg-gray-50">
       {/* Main Content */}
       <main className="flex-1 flex flex-col items-center justify-start p-10">
+        
+        {/* Navbar */}
+        <Navbar />
+
         <h1 className="text-4xl font-bold text-gray-800 mb-2 text-center">
           Mock Interview
         </h1>
