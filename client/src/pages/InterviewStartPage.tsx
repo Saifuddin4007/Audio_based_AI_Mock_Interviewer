@@ -6,6 +6,7 @@ import AIInterviewRecorder from "../components/AIInterviewRecorder";
 import { uploadAudio } from "../services/speechService";
 import DisplayError from "../components/DisplayError";
 import QuestionAudio from "../components/QuestionAudio";
+import GeneratingOverlay from "../components/GeneratingOverlay";
 
 const AUDIO_INTERVIEW_TYPES = ["Technical", "HR", "Behavioral"] as const;
 const MAX_CODE_ANSWER_CHARS = 12000;
@@ -21,7 +22,7 @@ const InterviewStartPage: React.FC = () => {
 
   const [question, setQuestion] = useState<string>(questionAsked ?? "");
   const [candidateAnswer, setCandidateAnswer] = useState<string>("");
-  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [isProcessingAnswer, setIsProcessingAnswer] = useState<boolean>(false);
   const [questionNumber, setQuestionNumber] = useState<number>(quesNum ?? 1);
   const [seconds, setSeconds] = useState<number>(0);
   const [isEnding, setIsEnding] = useState<boolean>(false);
@@ -59,7 +60,7 @@ const InterviewStartPage: React.FC = () => {
       return;
     }
     try {
-      setIsSubmitting(true);
+      setIsProcessingAnswer(true);
       const response = await submitAnswerAndNext(sessionId, candidateAnswer);
 
       setHasAnswered(true);
@@ -81,7 +82,7 @@ const InterviewStartPage: React.FC = () => {
         setError("Failed to submit answer.");
       }
     } finally {
-      setIsSubmitting(false);
+      setIsProcessingAnswer(false);
     }
   }
 
@@ -113,7 +114,7 @@ const InterviewStartPage: React.FC = () => {
     }
 
     try {
-      setIsSubmitting(true);
+      setIsProcessingAnswer(true);
 
       // This calls the speechService we fixed earlier
       const uploadResponse = await uploadAudio(sessionId, audioBlob, audioFileName);
@@ -144,7 +145,7 @@ const InterviewStartPage: React.FC = () => {
         setError(err.message);
       }
     } finally {
-      setIsSubmitting(false);
+      setIsProcessingAnswer(false);
     }
   }
 
@@ -244,6 +245,8 @@ const InterviewStartPage: React.FC = () => {
 
   return (
     <div className="min-h-screen flex bg-gray-50">
+      {/*Spinner*/}
+      <GeneratingOverlay show={isProcessingAnswer} end={isEnding} questionNo={questionNumber}/>
       {/* Main Content */}
       <main className="flex-1 flex flex-col p-10 space-y-8">
         {/* Top Section */}
@@ -259,7 +262,7 @@ const InterviewStartPage: React.FC = () => {
             <button
               className="py-2 px-4 bg-red-500 text-white rounded-lg hover:bg-red-600 transition cursor-pointer"
               onClick={handleEndInterview}
-              disabled={isEnding || isSubmitting || isRecording}
+              disabled={isEnding || isProcessingAnswer || isRecording}
             >
               End Interview
             </button>
@@ -353,7 +356,7 @@ const InterviewStartPage: React.FC = () => {
             <button
               className="py-3 px-8 bg-green-500 text-white font-semibold rounded-lg shadow hover:bg-green-600 transition cursor-pointer"
               onClick={canUseAudio && hasAudioAnswer ? handleAudioAnswer : handleSubmitAnswer}
-              disabled={isSubmitting || isRecording}
+              disabled={isProcessingAnswer || isRecording}
             >
               {canUseAudio && hasAudioAnswer ? "Submit Audio" : "Submit Text"}
             </button>
