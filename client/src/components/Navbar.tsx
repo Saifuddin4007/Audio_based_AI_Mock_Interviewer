@@ -1,15 +1,15 @@
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { logout } from "../services/authService";
+
 
 const Navbar = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
 
   const username = user?.email.split("@")[0];
 
   const handleHome = () => {
-    navigate("/welcome");
+    navigate("/welcome", { replace: true });
   };
 
   const handleSessions = () => {
@@ -17,8 +17,11 @@ const Navbar = () => {
   };
 
   const handleLogout = async () => {
-    await logout();
-    navigate("/");
+    try{
+       await logout();
+    }finally{
+      navigate("/", { replace: true });
+    } 
   };
 
   return (

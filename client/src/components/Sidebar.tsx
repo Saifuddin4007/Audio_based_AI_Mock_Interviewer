@@ -1,6 +1,5 @@
 import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
-import { logout } from "../services/authService";
 import { useState } from "react";
 
 
@@ -84,15 +83,18 @@ const Sidebar = ({sessionId}: SidebarProp) => {
  
   const navigate= useNavigate();
 
-  const { user }= useAuth();
+  const { user, logout }= useAuth();
 
   const handleStartAgain= async ()=>{
-    navigate("/welcome");
+    navigate("/welcome", { replace: true });
   }
 
   const handleLogout= async ()=>{
-    await logout();
-    navigate('/');
+    try{
+      await logout();
+    }finally{
+      navigate("/", { replace: true });
+    }
   }
 
   const username = user?.email.split("@")[0];
