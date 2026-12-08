@@ -2104,11 +2104,6 @@ The current production deployment is split into:
 
 | Temporary audio | Cloudinary | Cloudinary |
 
----
-
-## 📄 License
-
-Add the project's chosen license here if/when one is defined.
 
 ---
 
